@@ -16,6 +16,7 @@ const INTAKE_FIELDS = [
 ];
 
 export default function InteractiveInterview({ onComplete, onCancel }) {
+  const [projectId] = useState(() => globalThis.crypto.randomUUID());
   const [formData, setFormData] = useState(
     INTAKE_FIELDS.reduce((acc, field) => {
       acc[field.id] = field.type === 'select' ? field.options[0] : '';
@@ -33,6 +34,7 @@ export default function InteractiveInterview({ onComplete, onCancel }) {
     
     // Generate Markdown for the project passport
     const markdownContent = `---
+id: "${projectId}"
 title: "${formData.projectName}"
 type: "project-passport"
 created: "${new Date().toISOString().split('T')[0]}"
@@ -72,7 +74,7 @@ ${formData.competitors.split(',').map(c => `  - ${c.trim()}`).join('\n')}
 
     // Call complete callback to switch view
     if (onComplete) {
-      onComplete(formData);
+      onComplete({ ...formData, id: projectId });
     }
   };
 
