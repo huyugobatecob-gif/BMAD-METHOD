@@ -5,8 +5,8 @@ import ProjectWorkspace from './components/ProjectWorkspace';
 import PipelineTracker from './components/PipelineTracker';
 
 const MOCK_PROJECTS = [
-  { id: 1, name: 'Demo SEO Project', status: 'Инициализация' },
-  { id: 2, name: 'Legacy Migration', status: 'Backlog' },
+  { id: '1', name: 'Demo SEO Project', status: 'Инициализация' },
+  { id: '2', name: 'Legacy Migration', status: 'Backlog' },
 ];
 
 function App() {

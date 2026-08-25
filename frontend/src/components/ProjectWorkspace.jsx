@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
 import PropTypes from 'prop-types';
+import ContextCompressionPanel from './ContextCompressionPanel';
 import './ProjectWorkspace.css';
 
 const CONTENT_TOPICS = [
@@ -25,9 +26,20 @@ const CONTENT_TOPICS = [
   }
 ];
 
-const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
+const createEmptyCompressionState = () => ({
+  rawResponse: '',
+  candidates: [],
+  classifications: {},
+  markdown: '',
+  filename: '',
+  artifactStale: false,
+  error: ''
+});
+
+const ProjectWorkspaceSession = ({ activeProject, onUpdateProject }) => {
   const containerRef = useRef(null);
   const factureEditorRef = useRef(null);
+  const auditTimerRef = useRef(null);
   const instanceId = useId();
   const factureEditorId = `${instanceId}-facture-editor`;
   const stageFourTitleId = `${instanceId}-stage-four-title`;
@@ -47,7 +59,7 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
   const [auditResult, setAuditResult] = useState(null);
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [topicDrafts, setTopicDrafts] = useState({});
-  const [draftProjectId, setDraftProjectId] = useState(activeProject?.id);
+  const [compressionDrafts, setCompressionDrafts] = useState({});
 
   const [messages, setMessages] = useState([
     { id: 1, role: 'ai', text: 'Привет! Я твой Copilot. Готов помочь с проектом. Текущий этап: Инициализация.' },
@@ -55,11 +67,12 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
     { id: 3, role: 'alert', text: 'Внимание: отсутствует описание конкурентов.' }
   ]);
 
-  if (draftProjectId !== activeProject?.id) {
-    setDraftProjectId(activeProject?.id);
-    setSelectedTopicId(null);
-    setTopicDrafts({});
-  }
+  useEffect(() => () => {
+    if (auditTimerRef.current) {
+      clearTimeout(auditTimerRef.current);
+      auditTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     if (selectedTopicId) {
@@ -154,7 +167,8 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
     setSelectedTopicId(null);
     
     // Simulate python script run (Layer 3 Niche Audit)
-    setTimeout(() => {
+    auditTimerRef.current = setTimeout(() => {
+      auditTimerRef.current = null;
       setIsAuditing(false);
       setAuditResult({
         status: 'success',
@@ -173,7 +187,8 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
     setSelectedTopicId(null);
     
     // Simulate python script run (Layer 3 E-E-A-T Validation)
-    setTimeout(() => {
+    auditTimerRef.current = setTimeout(() => {
+      auditTimerRef.current = null;
       setIsAuditing(false);
       setAuditResult({
         status: 'error',
@@ -200,6 +215,9 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
   const isStageFour = auditResult?.status === 'success';
   const selectedTopic = CONTENT_TOPICS.find((topic) => topic.id === selectedTopicId) || null;
   const selectedDraft = selectedTopic ? topicDrafts[selectedTopic.id] || '' : '';
+  const selectedCompression = selectedTopic
+    ? compressionDrafts[selectedTopic.id] || createEmptyCompressionState()
+    : null;
   const normalizedDraft = selectedDraft.toLocaleLowerCase('ru-RU');
   const evidencePack = selectedTopic
     ? selectedTopic.entities.map((entity) => ({
@@ -214,6 +232,13 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
     setTopicDrafts((currentDrafts) => ({
       ...currentDrafts,
       [selectedTopic.id]: nextDraft
+    }));
+  };
+
+  const updateSelectedCompression = (nextCompression) => {
+    setCompressionDrafts((currentDrafts) => ({
+      ...currentDrafts,
+      [selectedTopic.id]: nextCompression
     }));
   };
 
@@ -302,6 +327,11 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
                     value={selectedDraft}
                     onChange={updateSelectedDraft}
                     placeholder="Соберите здесь факты, выводы и сигналы из Evidence Pack…"
+                  />
+                  <ContextCompressionPanel
+                    topic={selectedTopic}
+                    value={selectedCompression}
+                    onChange={updateSelectedCompression}
                   />
                 </>
               ) : (
@@ -432,11 +462,35 @@ const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
   );
 };
 
+ProjectWorkspaceSession.propTypes = {
+  activeProject: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    projectName: PropTypes.string
+  }).isRequired,
+  onUpdateProject: PropTypes.func
+};
+
+const ProjectWorkspace = ({ activeProject, onUpdateProject }) => {
+  const projectId = activeProject?.id;
+
+  if (typeof projectId !== 'string' || projectId.trim() === '') {
+    throw new TypeError('ProjectWorkspace требует непустой строковый activeProject.id.');
+  }
+
+  return (
+    <ProjectWorkspaceSession
+      key={projectId}
+      activeProject={activeProject}
+      onUpdateProject={onUpdateProject}
+    />
+  );
+};
+
 ProjectWorkspace.propTypes = {
   activeProject: PropTypes.shape({
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    id: PropTypes.string.isRequired,
     projectName: PropTypes.string
-  }),
+  }).isRequired,
   onUpdateProject: PropTypes.func
 };
 

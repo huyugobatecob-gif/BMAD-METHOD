@@ -16,13 +16,17 @@ vi.mock('./components/GlobalDashboard', () => ({
 vi.mock('./components/InteractiveInterview', () => ({
   default: ({ onComplete }) => (
     <div data-testid="interview">
-      <button onClick={() => onComplete({ projectName: 'Test Project' })}>Complete</button>
+      <button onClick={() => onComplete({ id: 'interview-project-id', projectName: 'Test Project' })}>Complete</button>
     </div>
   )
 }));
 
 vi.mock('./components/ProjectWorkspace', () => ({
-  default: ({ activeProject }) => <div data-testid="workspace-component">{activeProject?.projectName}</div>
+  default: ({ activeProject }) => (
+    <div data-testid="workspace-component" data-project-id={activeProject?.id}>
+      {activeProject?.projectName}
+    </div>
+  )
 }));
 
 vi.mock('./components/PipelineTracker', () => ({
@@ -46,6 +50,7 @@ describe('App', () => {
     // Now workspace view should be active
     expect(screen.getByTestId('pipeline-tracker')).toBeInTheDocument();
     expect(screen.getByTestId('workspace-component')).toBeInTheDocument();
+    expect(screen.getByTestId('workspace-component')).toHaveAttribute('data-project-id', 'interview-project-id');
     expect(screen.getByText('Test Project')).toBeInTheDocument();
     
     // Navigate back to dashboard
