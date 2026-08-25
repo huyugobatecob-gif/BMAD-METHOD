@@ -1,0 +1,63 @@
+.pipeline-tracker {
+  display: flex;
+  align-items: center;
+  font-family: inherit;
+}
+
+.pipeline-stage-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.pipeline-stage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.pipeline-stage.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.pipeline-stage.past {
+  color: #10b981; /* Green color for past stages */
+}
+
+.stage-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  background-color: #fff;
+  font-size: 12px;
+}
+
+.pipeline-stage.active .stage-indicator {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: #fff;
+}
+
+.pipeline-stage.past .stage-indicator {
+  border-color: #10b981;
+  background-color: #10b981;
+  color: #fff;
+}
+
+.stage-connector {
+  width: 32px;
+  height: 2px;
+  background-color: #e2e8f0;
+  margin: 0 12px;
+}
+
+.stage-connector.past {
+  background-color: #10b981;
+}
